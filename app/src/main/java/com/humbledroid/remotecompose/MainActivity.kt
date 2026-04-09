@@ -3,7 +3,6 @@ package com.humbledroid.remotecompose
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -84,7 +83,7 @@ fun RemoteComposeApp(vm: RemoteComposeViewModel = viewModel()) {
                                     player.addIdActionListener { id, metadata ->
                                         Log.d(TAG, "Action id=$id metadata=$metadata")
                                         if (id == 12345) {
-                                            Toast.makeText(context, "Button Clicked", Toast.LENGTH_LONG).show()
+                                            vm.onButtonClicked()
                                         }
                                     }
                                 }

@@ -44,6 +44,19 @@ class RemoteComposeViewModel : ViewModel() {
         fetchDocument()
     }
 
+    fun onButtonClicked() {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    RetrofitClient.api.increment()
+                }
+                fetchDocument()
+            } catch (e: Exception) {
+                _uiState.value = UiState(error = e.message ?: "Unknown error")
+            }
+        }
+    }
+
     private fun fetchDocument() {
         _uiState.value = UiState(isLoading = true)
         viewModelScope.launch {

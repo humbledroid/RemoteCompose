@@ -12,6 +12,7 @@ import io.ktor.server.netty.EngineMain
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import java.awt.Color
+import java.util.concurrent.atomic.AtomicInteger
 
 fun main(args: Array<String>) = EngineMain.main(args)
 
@@ -19,16 +20,22 @@ fun Application.module() {
     configureRouting()
 }
 
+private val counter = AtomicInteger(0)
+
 fun Application.configureRouting() {
     routing {
         get("/remote-compose") {
-            val bytes: ByteArray = generateRemoteComposeDocument()
+            val bytes: ByteArray = generateRemoteComposeDocument(counter.get())
             call.respondBytes(bytes, ContentType.Application.OctetStream)
+        }
+        post("/increment") {
+            counter.incrementAndGet()
+            call.respond(HttpStatusCode.OK)
         }
     }
 }
 
-private fun generateRemoteComposeDocument(): ByteArray {
+private fun generateRemoteComposeDocument(count: Int): ByteArray {
     return RemoteComposeContext(
         width = 200,
         height = 400,
@@ -44,19 +51,9 @@ private fun generateRemoteComposeDocument(): ByteArray {
                     .padding(16)
             ) {
                 text(
-                    "Hello, Remote Compose!"
-                )
-                text(
-                    "Hello, Remote Compose! 1"
-                )
-                text(
-                    "Hello, Remote Compose! 2"
-                )
-                text(
-                    "Hello, Remote Compose! 3"
-                )
-                text(
-                    "Hello, Remote Compose! 4"
+                    "Counter: $count",
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextLayout.TEXT_ALIGN_CENTER
                 )
 
                 box(
